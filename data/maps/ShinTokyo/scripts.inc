@@ -88,16 +88,26 @@ ShinTokyo_EventScript_DracoCallSkip::
 	releaseall
 	end
 
+@ Hotel Z's door is sealed until the Mega Doomsday intro. Stepping in front of
+@ it says why; after the intro the step is silent.
+ShinTokyo_EventScript_HotelZSealed::
+	goto_if_set FLAG_WOT_MEGA_DOOMSDAY_INTRO, ShinTokyo_EventScript_HotelZSealedDone
+	lockall
+	msgbox ShinTokyo_Text_HotelZSealed, MSGBOX_DEFAULT
+	releaseall
+ShinTokyo_EventScript_HotelZSealedDone::
+	end
+
+ShinTokyo_Text_HotelZSealed::
+	.string "The doors are sealed. Word is the\n"
+	.string "hotel's owners are in Tradewind.$"
+
 @ Tile edits must run in ON_LOAD -- ON_TRANSITION fires before the map layout
 @ is loaded, so a setmetatile there is thrown away (the fence never opened).
 ShinTokyo_OnLoad::
 	special WotHotelZ_SetupShinTokyoDoor
 	call_if_set FLAG_ACT3_RED_ALERT, ShinTokyo_OnLoad_RedAlert
 	end
-
-ShinTokyo_EventScript_HideHotelZSign::
-	setflag FLAG_TEMP_1
-	return
 
 @ the rebels kick a panel out of the lattice fence: the broken-panel
 @ metatile with DOOR behavior lands on the hideout warp at (16,12).
@@ -114,8 +124,8 @@ ShinTokyo_OnLoad_RedAlert::
 @ LAYOUT_SHIN_TOKYO, the one Porymap edits -- is the source of truth. The
 @ tide beat is gated in script instead (see ShinTokyo_EventScript_SurfToIsland).
 ShinTokyo_OnTransition::
-	@ Hotel Z's sign goes up with its door, after the Mega Doomsday intro.
-	call_if_unset FLAG_WOT_MEGA_DOOMSDAY_INTRO, ShinTokyo_EventScript_HideHotelZSign
+	@ Hotel Z's sign is always up (no flag on its object). It stays lit through
+	@ the jailbreak too.
 	setflag FLAG_HIDE_ACT3_CAPTAIN
 	@ Lugia is only ever on the water during its own scene (hide-flags default
 	@ CLEAR, so this has to be re-set on every load, ferry-style).

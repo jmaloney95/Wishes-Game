@@ -24,7 +24,53 @@ TowerTop_OnTransition::
 	@ Any loss inside the tower sends the player back to the Rebel Hideout: the
 	@ tower has no healing of its own and the district below it is hostile.
 	setrespawn HEAL_LOCATION_REBEL_HIDEOUT
+	@ Shadow Arceus (object 5, flag FLAG_TEMP_2) is hidden on every load and
+	@ only shown while the Shadow Log is finished and its Arceus row is empty.
+	setflag FLAG_TEMP_2
+	special WotShadowLogArceusWaits
+	call_if_eq VAR_RESULT, 1, TowerTop_EventScript_ShowArceus
 	end
+
+TowerTop_EventScript_ShowArceus::
+	clearflag FLAG_TEMP_2
+	return
+
+@ Shadow Arceus, the Shadow Log's reward. Same pattern as Northwind's Suicune:
+@ it only leaves when caught; a loss or a run and it reforms here next visit.
+TowerTop_EventScript_Arceus::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ARCEUS, CRY_MODE_ENCOUNTER
+	waitmoncry
+	delay 30
+	msgbox TowerTop_Text_ArceusStirs, MSGBOX_DEFAULT
+	closemessage
+	setwildbattle SPECIES_ARCEUS, 70
+	special WotMakeEventMonShadow
+	setflag FLAG_SYS_CTRL_OBJ_DELETE
+	special BattleSetup_StartLegendaryBattle
+	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, TowerTop_EventScript_ArceusCaught
+	msgbox TowerTop_Text_ArceusScatters, MSGBOX_DEFAULT
+	release
+	end
+
+TowerTop_EventScript_ArceusCaught::
+	@ the Shadow Log row fills in the battle hook (WotShadowLog_MarkMon)
+	removeobject VAR_LAST_TALKED
+	release
+	end
+
+TowerTop_Text_ArceusStirs::
+	.string "The machine's hum falls silent.\n"
+	.string "Something older stirs in the light...\p"
+	.string "ARCEUS unfurls its golden wheel.$"
+
+TowerTop_Text_ArceusScatters::
+	.string "The light folds back into the\n"
+	.string "machine, patient as ever.$"
 
 @ Once Shadow Jirachi is caught the machine stays broken forever.
 TowerTop_OnLoad::
