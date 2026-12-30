@@ -4,7 +4,9 @@
 #include "battle_interface.h"
 #include "battle_util.h"
 #include "main.h"
+#include "party_menu.h"
 #include "pokemon.h"
+#include "pokemon_storage_system.h"
 #include "test_runner.h"
 #include "wot_permanent_mega.h"
 #include "constants/form_change_types.h"
@@ -71,6 +73,36 @@ bool32 WotIsKeptMega(u16 species, u16 heldItem)
         && gSpeciesInfo[species].isMegaEvolution
         && heldItem != ITEM_NONE
         && heldItem == WotGetMegaStone(species);
+}
+
+// Before v1.3.3 a fainted Mega Floette came back as an ordinary Floette instead
+// of the Eternal one. Only the Eternal Floette learns Light of Ruin, so any
+// ordinary one that knows it gets its form back. Runs on every Continue.
+void WotRestoreEternalFloette(void)
+{
+    u16 eternal = SPECIES_FLOETTE_ETERNAL;
+    u32 i, box, pos;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) == SPECIES_FLOETTE
+         && MonKnowsMove(&gPlayerParty[i], MOVE_LIGHT_OF_RUIN))
+        {
+            SetMonData(&gPlayerParty[i], MON_DATA_SPECIES, &eternal);
+            CalculateMonStats(&gPlayerParty[i]);
+        }
+    }
+    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+    {
+        for (pos = 0; pos < IN_BOX_COUNT; pos++)
+        {
+            struct BoxPokemon *boxMon = GetBoxedMonPtr(box, pos);
+
+            if (GetBoxMonData(boxMon, MON_DATA_SPECIES) == SPECIES_FLOETTE
+             && BoxMonKnowsMove(boxMon, MOVE_LIGHT_OF_RUIN))
+                SetBoxMonData(boxMon, MON_DATA_SPECIES, &eternal);
+        }
+    }
 }
 
 // Out of battle (pokemon.c GetFormChangeTargetSpecies_Internal): what a stored

@@ -25,8 +25,8 @@
 //                         (0: it doesn't evolve, 0xFF: an Egg). STR_VAR_1 = its species.
 //   WotEvoAdvice_Get:     VAR_0x8005 = which way. gStringVar4 = what she says.
 //
-// Ways the game can never satisfy are left out: a Hisui- or Alola-only branch,
-// the other gender's, and a trade when an item does the same job.
+// Ways the game can never satisfy are left out: a region no place stands in
+// for, the other gender's, and a trade when an item does the same job.
 // ---------------------------------------------------------------------------
 
 #define ADVICE_MAX 16
@@ -59,6 +59,27 @@ static const struct { u16 item; const u8 *place; } sItemPlaces[] =
     {ITEM_UPGRADE,          COMPOUND_STRING("the Black Market in Shin Tokyo")},
     {ITEM_BLACK_AUGURITE,   COMPOUND_STRING("the Black Market in Shin Tokyo")},
     {ITEM_PEAT_BLOCK,       COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SHINY_STONE,       COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_OVAL_STONE,        COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_RAZOR_FANG,        COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_REAPER_CLOTH,      COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SACHET,            COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_WHIPPED_DREAM,     COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_DRAGON_SCALE,      COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_DEEP_SEA_TOOTH,    COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_DEEP_SEA_SCALE,    COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SWEET_APPLE,       COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_TART_APPLE,        COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SYRUPY_APPLE,      COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_CRACKED_POT,       COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_CHIPPED_POT,       COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_UNREMARKABLE_TEACUP, COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_MASTERPIECE_TEACUP, COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_STRAWBERRY_SWEET,  COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_GALARICA_CUFF,     COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_GALARICA_WREATH,   COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SCROLL_OF_DARKNESS, COMPOUND_STRING("the Black Market in Shin Tokyo")},
+    {ITEM_SCROLL_OF_WATERS,  COMPOUND_STRING("the Black Market in Shin Tokyo")},
     {ITEM_LEADERS_CREST,    COMPOUND_STRING("the Game Corner's prize counter")},
     {ITEM_METAL_ALLOY,      COMPOUND_STRING("the Game Corner's prize counter")},
     {ITEM_AUSPICIOUS_ARMOR, COMPOUND_STRING("the Game Corner's prize counter")},
@@ -93,6 +114,22 @@ static bool32 IsUsableMethod(u16 method)
     }
 }
 
+// The place where a region's forms evolve (GetEvolutionRegion), or NULL.
+static const u8 *GetRegionPlace(u32 region)
+{
+    static const u8 sText_Sennen[] = _("Sennen");
+    static const u8 sText_ShinTokyo[] = _("Shin Tokyo");
+    static const u8 sText_Frostwood[] = _("Frostwood");
+
+    switch (region)
+    {
+    case REGION_ALOLA: return sText_Sennen;
+    case REGION_GALAR: return sText_ShinTokyo;
+    case REGION_HISUI: return sText_Frostwood;
+    default:           return NULL;
+    }
+}
+
 // Conditions this Pokemon, in this game, can never meet.
 static bool32 CanEverMeet(const struct Evolution *evo, struct Pokemon *mon)
 {
@@ -105,11 +142,11 @@ static bool32 CanEverMeet(const struct Evolution *evo, struct Pokemon *mon)
         switch (param->condition)
         {
         case IF_REGION:
-            if (param->arg1 != GetCurrentRegion())
+            if (GetRegionPlace(param->arg1) == NULL && param->arg1 != GetEvolutionRegion())
                 return FALSE;
             break;
         case IF_NOT_REGION:
-            if (param->arg1 == GetCurrentRegion())
+            if (GetRegionPlace(param->arg1) == NULL && param->arg1 == GetEvolutionRegion())
                 return FALSE;
             break;
         case IF_GENDER:
@@ -193,6 +230,18 @@ static void AppendItemWithArticle(u16 item)
     StringAppend(gStringVar4, name);
 }
 
+// Every form of a species shares its name, so a regional one is named in full.
+static void AppendTargetName(u16 species)
+{
+    if (gSpeciesInfo[species].isAlolanForm)
+        StringAppend(gStringVar4, COMPOUND_STRING("Alolan "));
+    else if (gSpeciesInfo[species].isGalarianForm)
+        StringAppend(gStringVar4, COMPOUND_STRING("Galarian "));
+    else if (gSpeciesInfo[species].isHisuianForm)
+        StringAppend(gStringVar4, COMPOUND_STRING("Hisuian "));
+    StringAppend(gStringVar4, GetSpeciesName(species));
+}
+
 static void AppendCondition(const struct EvolutionParam *param)
 {
     u8 buffer[32];
@@ -259,6 +308,14 @@ static void AppendCondition(const struct EvolutionParam *param)
         StringAppend(gStringVar4, COMPOUND_STRING(" with "));
         StringAppend(gStringVar4, GetSpeciesName(param->arg1));
         StringAppend(gStringVar4, COMPOUND_STRING(" in your party"));
+        break;
+    case IF_REGION:
+    case IF_NOT_REGION:
+        if (GetRegionPlace(param->arg1) != NULL)
+        {
+            StringAppend(gStringVar4, param->condition == IF_REGION ? COMPOUND_STRING(" in ") : COMPOUND_STRING(" anywhere but "));
+            StringAppend(gStringVar4, GetRegionPlace(param->arg1));
+        }
         break;
     case IF_IN_MAPSEC:
         StringAppend(gStringVar4, COMPOUND_STRING(" in "));
@@ -391,7 +448,7 @@ void WotEvoAdvice_Get(void)
 
     StringAppend(gStringVar4, GetSpeciesName(sAdviceSpecies));
     StringAppend(gStringVar4, COMPOUND_STRING(" becomes "));
-    StringAppend(gStringVar4, GetSpeciesName(evo->targetSpecies));
+    AppendTargetName(evo->targetSpecies);
     switch (evo->method)
     {
     case EVO_LEVEL:

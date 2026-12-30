@@ -289,7 +289,7 @@ struct SaveBlock3
     u16 wotShadowLogSnagExtra[4];
     u16 wotShadowLogPureExtra[4];
     // WoT Nuzlocke mode (src/wot_nuzlocke.c). Zero on older saves = off.
-    u8 wotNuzlocke;                                    // WOT_NUZLOCKE_* bits
+    u8 wotNuzlocke;                                    // WOT_NUZLOCKE_* bits, and WOT_RAND_ITEMS
     u8 wotNuzlockeAreas[WOT_NUZLOCKE_AREA_BYTES];      // the area's first encounter is used
     // WoT Mystery Codes (src/wot_mystery_code.c): bit n - 1 is set once card
     // n's gift is received. Zero on older saves = none used.

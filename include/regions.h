@@ -32,4 +32,25 @@ static inline enum Region GetCurrentRegion(void)
     return GetRegionForSectionId(gMapHeader.regionMapSectionId);
 }
 
+// WoT: regional forms evolve at the place that stands in for their region.
+// Sennen's beach is Alola, Shin Tokyo is Galar and snowbound Frostwood is
+// Hisui. Evolution only: the map, the battle themes and breeding still go by
+// GetCurrentRegion.
+static inline enum Region GetEvolutionRegion(void)
+{
+    switch (gMapHeader.regionMapSectionId)
+    {
+    case MAPSEC_ROUTE_2:        // Sennen's beach, its shack and the yacht
+    case MAPSEC_SENNEN_LINE:    // Sennen Village
+        return REGION_ALOLA;
+    case MAPSEC_SHIN_TOKYO:
+        return REGION_GALAR;
+    case MAPSEC_FROSTWOOD_TOWN:
+    case MAPSEC_OLDALE_TOWN:    // Frostwood's buildings
+        return REGION_HISUI;
+    default:
+        return GetCurrentRegion();
+    }
+}
+
 #endif // GUARD_REGIONS_H

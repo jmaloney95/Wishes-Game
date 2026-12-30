@@ -4,6 +4,16 @@ BattleFrontier_Mart_MapScripts::
 BattleFrontier_Mart_EventScript_Clerk::
 	lock
 	faceplayer
+	goto BattleFrontier_Mart_EventScript_Shop
+
+@ The clerk stands walled in behind the bar, so the menu card at (5,3) is how
+@ the player shops, as in Frostwood's bar.
+BattleFrontier_Mart_EventScript_MenuCard::
+	lockall
+	turnobject LOCALID_FRONTIER_MART_CLERK, DIR_EAST
+	goto BattleFrontier_Mart_EventScript_Shop
+
+BattleFrontier_Mart_EventScript_Shop::
 	message gText_HowMayIServeYou
 	waitmessage
 	pokemart BattleFrontier_Mart_Pokemart

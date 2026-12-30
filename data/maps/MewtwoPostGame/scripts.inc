@@ -42,11 +42,13 @@ MewtwoPostGame_EventScript_Draco::
 	closemessage
 	hideportrait
 	givemon SPECIES_MEWTWO_ARMORED, 80
-	goto_if_eq VAR_RESULT, 2, MewtwoPostGame_EventScript_NoRoom
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, MewtwoPostGame_EventScript_NoRoom
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_MEWTWO_ARMORED
 	playfanfare MUS_OBTAIN_ITEM
 	message MewtwoPostGame_Text_ReceivedMewtwo
 	waitmessage
 	waitfanfare
+	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, Common_EventScript_TransferredToPC
 	closemessage
 	setflag FLAG_WOT_ARMORED_MEWTWO_GIVEN
 	setspeaker SP_NAME_DRACO

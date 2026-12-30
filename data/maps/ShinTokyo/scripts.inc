@@ -1091,7 +1091,20 @@ ShinTokyo_EventScript_BlackMarketAM::
 	faceplayer
 	message ShinTokyo_Text_BlackMarketAM
 	waitmessage
+	dynmultichoice 0, 0, FALSE, 3, 0, DYN_MULTICHOICE_CB_NONE, ShinTokyo_Text_BlackMarketRowAMs, ShinTokyo_Text_BlackMarketRowEvos, ShinTokyo_Text_BlackMarketRowNone
+	goto_if_eq VAR_RESULT, 0, ShinTokyo_EventScript_BlackMarketSellAMs
+	goto_if_eq VAR_RESULT, 1, ShinTokyo_EventScript_BlackMarketSellEvos
+	goto ShinTokyo_EventScript_BlackMarketBye
+
+ShinTokyo_EventScript_BlackMarketSellAMs::
 	pokemart ShinTokyo_Pokemart_BlackMarketAMs
+	goto ShinTokyo_EventScript_BlackMarketBye
+
+ShinTokyo_EventScript_BlackMarketSellEvos::
+	pokemart ShinTokyo_Pokemart_BlackMarketEvos
+	goto ShinTokyo_EventScript_BlackMarketBye
+
+ShinTokyo_EventScript_BlackMarketBye::
 	msgbox ShinTokyo_Text_BlackMarketBye, MSGBOX_DEFAULT
 	release
 	end
@@ -1120,6 +1133,10 @@ ShinTokyo_Pokemart_BlackMarketAMs:
 	.2byte ITEM_AM_REGENERATOR
 	.2byte ITEM_AM_SPEED_BOOST
 	.2byte ITEM_AM_MAGIC_BOUNCE
+	pokemartlistend
+
+	.align 2
+ShinTokyo_Pokemart_BlackMarketEvos:
 	@ Evolution goods for lines that otherwise need a trade or a stone
 	@ WoT never places (Golem, Conkeldurr, Electivire, Magmortar, Milotic,
 	@ Poliwrath, Shiftry, Whimsicott). The held ones work from the bag because
@@ -1136,6 +1153,29 @@ ShinTokyo_Pokemart_BlackMarketAMs:
 	.2byte ITEM_WATER_STONE
 	.2byte ITEM_LEAF_STONE
 	.2byte ITEM_SUN_STONE
+	@ Everything else a Pokemon can evolve with that nowhere else sells. The
+	@ randomizer hands out lines the story never meant to.
+	.2byte ITEM_SHINY_STONE
+	.2byte ITEM_OVAL_STONE
+	.2byte ITEM_RAZOR_FANG
+	.2byte ITEM_REAPER_CLOTH
+	.2byte ITEM_SACHET
+	.2byte ITEM_WHIPPED_DREAM
+	.2byte ITEM_DRAGON_SCALE
+	.2byte ITEM_DEEP_SEA_TOOTH
+	.2byte ITEM_DEEP_SEA_SCALE
+	.2byte ITEM_SWEET_APPLE
+	.2byte ITEM_TART_APPLE
+	.2byte ITEM_SYRUPY_APPLE
+	.2byte ITEM_CRACKED_POT
+	.2byte ITEM_CHIPPED_POT
+	.2byte ITEM_UNREMARKABLE_TEACUP
+	.2byte ITEM_MASTERPIECE_TEACUP
+	.2byte ITEM_STRAWBERRY_SWEET
+	.2byte ITEM_GALARICA_CUFF
+	.2byte ITEM_GALARICA_WREATH
+	.2byte ITEM_SCROLL_OF_DARKNESS
+	.2byte ITEM_SCROLL_OF_WATERS
 	pokemartlistend
 
 ShinTokyo_EventScript_BlackMarketPaw::
@@ -1158,12 +1198,20 @@ ShinTokyo_Pokemart_BlackMarketPaws:
 ShinTokyo_EventScript_BlackMarketBalls::
 	lock
 	faceplayer
+	special WotIsOutOfBallsAndBroke
+	call_if_eq VAR_RESULT, TRUE, ShinTokyo_EventScript_BlackMarketHandout
 	message ShinTokyo_Text_BlackMarketBalls
 	waitmessage
 	pokemart ShinTokyo_Pokemart_BlackMarketBalls
 	msgbox ShinTokyo_Text_BlackMarketBye, MSGBOX_DEFAULT
 	release
 	end
+
+@ No balls and no money for one: a handful on the house, as often as needed.
+ShinTokyo_EventScript_BlackMarketHandout::
+	msgbox ShinTokyo_Text_BlackMarketHandout, MSGBOX_DEFAULT
+	giveitem ITEM_POKE_BALL, 10
+	return
 
 	.align 2
 ShinTokyo_Pokemart_BlackMarketBalls:
@@ -1218,6 +1266,21 @@ ShinTokyo_Text_BlackMarketPaw::
 ShinTokyo_Text_BlackMarketBalls::
 	.string "Every ball ever made.\n"
 	.string "Mutrid outlawed catching, ya know.$"
+
+ShinTokyo_Text_BlackMarketHandout::
+	.string "Not a ball on you, and no money\n"
+	.string "for one? That's just sad.\p"
+	.string "Here. On the house. Go catch\n"
+	.string "something worth selling.$"
+
+ShinTokyo_Text_BlackMarketRowAMs::
+	.string "ABILITY MACHINES$"
+
+ShinTokyo_Text_BlackMarketRowEvos::
+	.string "EVOLUTION GOODS$"
+
+ShinTokyo_Text_BlackMarketRowNone::
+	.string "NOTHING$"
 
 ShinTokyo_Text_BlackMarketBye::
 	.string "You were never here.$"

@@ -34,14 +34,25 @@ MeltingMile_EventScript_Pikachu::
 	givemon SPECIES_PIKACHU, 8
 	compare VAR_RESULT, MON_CANT_GIVE
 	goto_if_eq MeltingMile_EventScript_PikachuNoRoom
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_PIKACHU
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare
-	msgbox MeltingMileText_PikachuJoined, MSGBOX_DEFAULT
+	call_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, MeltingMile_EventScript_PikachuToParty
+	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, MeltingMile_EventScript_PikachuToPC
 	closemessage
 	setflag FLAG_MELTING_MILE_PIKACHU_JOINED
 	removeobject VAR_LAST_TALKED
 	release
 	end
+
+MeltingMile_EventScript_PikachuToParty::
+	msgbox MeltingMileText_PikachuJoined, MSGBOX_DEFAULT
+	return
+
+MeltingMile_EventScript_PikachuToPC::
+	msgbox MeltingMileText_PikachuJoinedPC, MSGBOX_DEFAULT
+	call Common_EventScript_TransferredToPC
+	return
 
 MeltingMile_EventScript_PikachuDecline::
 	msgbox MeltingMileText_PikachuDecline, MSGBOX_DEFAULT
@@ -155,6 +166,9 @@ MeltingMileText_PikachuOffer:
 MeltingMileText_PikachuJoined:
 	.string "PIKACHU hops up your arm and settles\nin, sparks fizzing happily.\p"
 	.string "PIKACHU joined your party!$"
+
+MeltingMileText_PikachuJoinedPC:
+	.string "PIKACHU hops up your arm and settles\nin, sparks fizzing happily.$"
 
 MeltingMileText_PikachuDecline:
 	.string "It watches you go, ears drooping\njust a little.\p"

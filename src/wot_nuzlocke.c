@@ -96,13 +96,13 @@ void WotNuzlocke_SetOn(bool32 on)
 {
     if (on && !WotNuzlocke_IsOn())
     {
-        gSaveBlock3Ptr->wotNuzlocke = WOT_NUZLOCKE_ON;
+        gSaveBlock3Ptr->wotNuzlocke = (gSaveBlock3Ptr->wotNuzlocke & ~WOT_NUZLOCKE_BITS) | WOT_NUZLOCKE_ON;
         memset(gSaveBlock3Ptr->wotNuzlockeAreas, 0, sizeof(gSaveBlock3Ptr->wotNuzlockeAreas));
         SetGraveBoxName(TRUE);
     }
     else if (!on && WotNuzlocke_IsOn())
     {
-        gSaveBlock3Ptr->wotNuzlocke = 0;
+        gSaveBlock3Ptr->wotNuzlocke &= ~WOT_NUZLOCKE_BITS;
         SetGraveBoxName(FALSE);
     }
 }
@@ -303,7 +303,7 @@ static void LayToRest(struct Pokemon *mon)
 
 static void EndRun(void)
 {
-    gSaveBlock3Ptr->wotNuzlocke = WOT_NUZLOCKE_ENDED_NOTICE;
+    gSaveBlock3Ptr->wotNuzlocke = (gSaveBlock3Ptr->wotNuzlocke & ~WOT_NUZLOCKE_BITS) | WOT_NUZLOCKE_ENDED_NOTICE;
 }
 
 // CB2_ReturnToField: the battle is over and the field is coming back.

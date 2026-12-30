@@ -1,5 +1,6 @@
 #include "global.h"
 #include "wot_nuzlocke.h"
+#include "wot_permanent_mega.h"
 #include "wot_shadow_log.h"
 #include "wot_mega_dimension.h"
 #include "overworld.h"
@@ -2128,6 +2129,10 @@ void CB2_ContinueSavedGame(void)
     // holds (party + PC). Idempotent; retrofits saves from before the log
     // existed and catches anything a hook ever missed.
     WotShadowLog_Backfill();
+
+    // Wishes of Tomorrow: give an Eternal Floette that lost its form to the
+    // old Mega Evolution table its form back.
+    WotRestoreEternalFloette();
 
     // Wishes of Tomorrow: saves that already sat through the hideout
     // briefing predate the Shadow Log gift beat -- grant it retroactively.

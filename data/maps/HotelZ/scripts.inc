@@ -223,15 +223,25 @@ HotelZ_EventScript_MableGiveCube::
 	msgbox HotelZ_Text_MableCube, MSGBOX_DEFAULT
 	closemessage
 	setspeaker SP_NAME_NONE
-	giveitem ITEM_ZYGARDE_CUBE
+	@ Floette first: with the party and every box full, the cube waits too,
+	@ and Mable offers both again next time.
 	givemon SPECIES_FLOETTE_ETERNAL, 50
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, HotelZ_EventScript_FloetteNoRoom
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_FLOETTE_ETERNAL
 	playfanfare MUS_OBTAIN_ITEM
 	msgbox HotelZ_Text_FloetteJoins, MSGBOX_DEFAULT
 	waitfanfare
+	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, Common_EventScript_TransferredToPC
+	closemessage
+	giveitem ITEM_ZYGARDE_CUBE
 	closemessage
 	setspeaker SP_NAME_MABLE
 	msgbox HotelZ_Text_MableCubeAfter, MSGBOX_DEFAULT
 	goto HotelZ_EventScript_MableEnd
+
+HotelZ_EventScript_FloetteNoRoom::
+	msgbox gText_NoMoreRoomForPokemon, MSGBOX_DEFAULT
+	goto HotelZ_EventScript_MableClose
 
 HotelZ_Text_DogBlocks:
 	.string "AZ's dog has planted itself between\n"

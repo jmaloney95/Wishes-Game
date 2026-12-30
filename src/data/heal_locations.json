@@ -118,7 +118,9 @@
       "x": 6,
       "y": 17,
       "respawn_map": "MAP_OLDALE_TOWN_POKEMON_CENTER_1F",
-      "respawn_npc": "LOCALID_OLDALE_NURSE"
+      "respawn_npc": "LOCALID_OLDALE_NURSE",
+      "respawn_x": 8,
+      "respawn_y": 7
     },
     {
       "id": "HEAL_LOCATION_DEWFORD_TOWN",
@@ -186,7 +188,9 @@
       "x": 3,
       "y": 52,
       "respawn_map": "MAP_BATTLE_FRONTIER_POKEMON_CENTER_1F",
-      "respawn_npc": "LOCALID_FRONTIER_NURSE"
+      "respawn_npc": "LOCALID_FRONTIER_NURSE",
+      "respawn_x": 8,
+      "respawn_y": 7
     },
     {
       "id": "HEAL_LOCATION_PALLET_TOWN",

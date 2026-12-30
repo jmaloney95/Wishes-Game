@@ -77,3 +77,24 @@ TEST("(WoT) Evo advice: the other gender's branch and fully evolved Pokemon")
     EXPECT_EQ(Ask(SPECIES_VOLCARONA, MON_MALE), 0);
     EXPECT_GE(Ask(SPECIES_EEVEE, MON_MALE), 8);
 }
+
+TEST("(WoT) Evo advice: a regional form is named with the place it evolves in")
+{
+    EXPECT_EQ(Ask(SPECIES_PIKACHU, MON_MALE), 2);
+    Read(0);
+    EXPECT(Says(COMPOUND_STRING("becomes Raichu")));
+    EXPECT(Says(COMPOUND_STRING("anywhere but Sennen")));
+    Read(1);
+    EXPECT(Says(COMPOUND_STRING("Alolan Raichu")));
+    EXPECT(Says(COMPOUND_STRING("in Sennen")));
+    EXPECT(Says(COMPOUND_STRING("Thunder Stone")));
+
+    EXPECT_EQ(Ask(SPECIES_QUILAVA, MON_MALE), 2);
+    Read(1);
+    EXPECT(Says(COMPOUND_STRING("Hisuian Typhlosion")));
+    EXPECT(Says(COMPOUND_STRING("Frostwood")));
+
+    EXPECT_EQ(Ask(SPECIES_KUBFU, MON_MALE), 2);
+    Read(0);
+    EXPECT(Says(COMPOUND_STRING("Black Market")));
+}

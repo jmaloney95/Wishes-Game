@@ -784,3 +784,4 @@ gSpecials::
 	def_special WotMysteryCode_OpenEntry, waitstate=1
 	def_special WotMysteryCode_Check
 	def_special WotMysteryCode_Give
+	def_special WotIsOutOfBallsAndBroke

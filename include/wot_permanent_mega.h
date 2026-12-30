@@ -14,5 +14,6 @@ bool32 WotKeepsMegaInBattle(u32 battler);
 bool32 WotShouldKeepPartyMegaAtEnd(u32 partyIndex);
 bool32 WotIsMegaBlockedByStoredMega(u32 battler);
 void WotTryMarkStoredMega(u32 battler);
+void WotRestoreEternalFloette(void);
 
 #endif // GUARD_WOT_PERMANENT_MEGA_H

@@ -49,7 +49,7 @@
         .backAnimId = BACK_ANIM_NONE,
         .palette = gMonPalette_Browt,
         .shinyPalette = gMonShinyPalette_Browt,
-        .iconSprite = gMonIcon_Rowlet,
+        .iconSprite = gMonIcon_Browt,
         .iconPalIndex = 1,
         .pokemonJumpType = PKMN_JUMP_TYPE_NONE,
         FOOTPRINT(Rowlet)
@@ -112,7 +112,7 @@
         .backAnimId = BACK_ANIM_NONE,
         .palette = gMonPalette_Gecqua,
         .shinyPalette = gMonShinyPalette_Gecqua,
-        .iconSprite = gMonIcon_Froakie,
+        .iconSprite = gMonIcon_Gecqua,
         .iconPalIndex = 0,
         .pokemonJumpType = PKMN_JUMP_TYPE_NONE,
         FOOTPRINT(Froakie)
@@ -175,8 +175,8 @@
         .backAnimId = BACK_ANIM_NONE,
         .palette = gMonPalette_Pombon,
         .shinyPalette = gMonShinyPalette_Pombon,
-        .iconSprite = gMonIcon_Growlithe,
-        .iconPalIndex = 0,
+        .iconSprite = gMonIcon_Pombon,
+        .iconPalIndex = 5,
         .pokemonJumpType = PKMN_JUMP_TYPE_NONE,
         FOOTPRINT(Growlithe)
         OVERWORLD(

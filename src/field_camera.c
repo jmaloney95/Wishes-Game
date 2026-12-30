@@ -481,6 +481,12 @@ void CameraUpdate(void)
         SetBerryTreesSeen();
         AddCameraTileOffset(&sFieldCameraOffset, deltaX * 2, deltaY * 2);
         RedrawMapSlicesForCameraUpdate(&sFieldCameraOffset, deltaX * 2, deltaY * 2);
+        // Crossing into a connected map loads its secondary tileset over the
+        // old one. Whatever was already drawn still points at the old tiles
+        // (black squares on Sennen's beach, coming down from the village), so
+        // draw the whole view again.
+        if (gCamera.active)
+            DrawWholeMapView();
     }
 
     AddCameraPixelOffset(&sFieldCameraOffset, movementSpeedX, movementSpeedY);

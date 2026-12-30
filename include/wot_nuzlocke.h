@@ -16,6 +16,8 @@
 // SaveBlock3.wotNuzlocke bits
 #define WOT_NUZLOCKE_ON           (1 << 0)
 #define WOT_NUZLOCKE_ENDED_NOTICE (1 << 1) // show "the run is over" once
+#define WOT_NUZLOCKE_BITS         (WOT_NUZLOCKE_ON | WOT_NUZLOCKE_ENDED_NOTICE)
+#define WOT_RAND_ITEMS            (1 << 7) // not Nuzlocke's: the randomizer's RANDOM ITEMS row
 
 bool32 WotNuzlocke_IsOn(void);
 void WotNuzlocke_SetOn(bool32 on);

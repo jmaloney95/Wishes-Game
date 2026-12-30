@@ -316,6 +316,16 @@ static void ItemUseOnFieldCB_Bike(u8 taskId)
     DestroyTask(taskId);
 }
 
+// The National Park's lake is painted solid from the shore to its middle, so
+// it can't be surfed and the elevation check above never sees water. It's
+// still water: a rod works from the bank.
+static bool32 IsPlayerFacingSolidWater(s16 x, s16 y)
+{
+    return PlayerGetElevation() == ELEVATION_DEFAULT
+        && MapGridGetCollisionAt(x, y) != 0
+        && MetatileBehavior_IsSurfableFishableWater(MapGridGetMetatileBehaviorAt(x, y));
+}
+
 static bool32 CanFish(void)
 {
     s16 x, y;
@@ -332,7 +342,7 @@ static bool32 CanFish(void)
 
     if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
     {
-        if (IsPlayerFacingSurfableFishableWater())
+        if (IsPlayerFacingSurfableFishableWater() || IsPlayerFacingSolidWater(x, y))
             return TRUE;
     }
     else

@@ -6538,6 +6538,10 @@ const u32 gObjectEventPic_Substitute[] = INCGFX_COMP("graphics/pokemon/question_
     const u8 gMonIcon_Gecquadorf[] = INCGFX_U8("graphics/pokemon/gecquadorf/icon.png", ".4bpp");
     const u8 gMonIcon_Pyrapom[] = INCGFX_U8("graphics/pokemon/pyrapom/icon.png", ".4bpp");
     const u8 gMonIcon_Calderuff[] = INCGFX_U8("graphics/pokemon/calderuff/icon.png", ".4bpp");
+    // The side frames of their overworld sheets, on the shared icon palettes.
+    const u8 gMonIcon_Browt[] = INCGFX_U8("graphics/pokemon/browt/icon.png", ".4bpp");
+    const u8 gMonIcon_Gecqua[] = INCGFX_U8("graphics/pokemon/gecqua/icon.png", ".4bpp");
+    const u8 gMonIcon_Pombon[] = INCGFX_U8("graphics/pokemon/pombon/icon.png", ".4bpp");
 #if OW_POKEMON_OBJECT_EVENTS
     // Starter followers: tobalcr sheets halved 1:1.
     const u32 gObjectEventPic_Browt[] = INCGFX_COMP("graphics/pokemon/browt/overworld.png", ".4bpp", "-mwidth 4 -mheight 4");

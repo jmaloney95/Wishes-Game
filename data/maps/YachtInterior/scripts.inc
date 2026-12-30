@@ -35,6 +35,7 @@ YachtInterior_EventScript_BallBrowt::
 	goto_if_eq VAR_RESULT, NO, YachtInterior_EventScript_LeaveIt
 	bufferspeciesname STR_VAR_1, SPECIES_BROWT
 	givemon SPECIES_BROWT, 5
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_BROWT
 	setvar VAR_0x8004, LOCALID_YACHT_BALL_BROWT
 	goto YachtInterior_EventScript_Took
 
@@ -46,6 +47,7 @@ YachtInterior_EventScript_BallPombon::
 	goto_if_eq VAR_RESULT, NO, YachtInterior_EventScript_LeaveIt
 	bufferspeciesname STR_VAR_1, SPECIES_POMBON
 	givemon SPECIES_POMBON, 5
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_POMBON
 	setvar VAR_0x8004, LOCALID_YACHT_BALL_POMBON
 	goto YachtInterior_EventScript_Took
 
@@ -57,6 +59,7 @@ YachtInterior_EventScript_BallGecqua::
 	goto_if_eq VAR_RESULT, NO, YachtInterior_EventScript_LeaveIt
 	bufferspeciesname STR_VAR_1, SPECIES_GECQUA
 	givemon SPECIES_GECQUA, 5
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_GECQUA
 	setvar VAR_0x8004, LOCALID_YACHT_BALL_GECQUA
 	goto YachtInterior_EventScript_Took
 
@@ -71,6 +74,7 @@ YachtInterior_EventScript_Took::
 	message YachtInterior_Text_Took
 	waitmessage
 	waitfanfare
+	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, Common_EventScript_TransferredToPC
 	msgbox YachtInterior_Text_AfterTook, MSGBOX_DEFAULT
 	closemessage
 	playse SE_CLICK

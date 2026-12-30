@@ -32,6 +32,7 @@
 #include "load_save.h"
 #include "mail.h"
 #include "main.h"
+#include "money.h"
 #include "match_call.h"
 #include "menu.h"
 #include "metatile_behavior.h"
@@ -6194,4 +6195,11 @@ bool8 CheckAddCoins(void)
         return FALSE;
     else
         return TRUE;
+}
+
+// VAR_RESULT = TRUE with an empty Poke Balls pocket and too little money for
+// more than a few: the Black Market's ball vendor helps out.
+void WotIsOutOfBallsAndBroke(void)
+{
+    gSpecialVar_Result = !IsBagPocketNonEmpty(POCKET_POKE_BALLS) && GetMoney(&gSaveBlock1Ptr->money) < 1000;
 }

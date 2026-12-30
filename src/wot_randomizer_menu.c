@@ -29,14 +29,14 @@
 //
 //  Two ways in:
 //    * NEW GAME, straight after the naming screen (WotStartNewGameSettings):
-//      FAST FORWARD, LEVEL CAP and the three randomizer switches, all on their
-//      defaults, then START THE GAME;
+//      FAST FORWARD, LEVEL CAP, NUZLOCKE and the four randomizer switches, all
+//      on their defaults, then START THE GAME;
 //    * the PC in the player's bedroom, any time before the starter is taken
-//      (special WotOpenRandomizerMenu -> WotStartRandomizerMenu): just the
-//      three randomizer switches and DONE.
+//      (special WotOpenRandomizerMenu -> WotStartRandomizerMenu): NUZLOCKE,
+//      the four randomizer switches and DONE.
 //
-//  Nothing new goes into the save: fast forward is the existing option, the
-//  level cap and the randomizer are existing flags.
+//  Fast forward is the existing option, the level cap and the species rows are
+//  flags, NUZLOCKE and RANDOM ITEMS share a byte in SaveBlock3.
 // ============================================================================
 
 #define tSelection      data[0]     // index into the mode's row list
@@ -53,6 +53,7 @@ enum
     ROW_STARTERS,
     ROW_WILD,
     ROW_TRAINERS,
+    ROW_ITEMS,
     ROW_START,
     ROW_KIND_COUNT,
 };
@@ -75,11 +76,11 @@ enum
 };
 
 #if WOT_NUZLOCKE
-static const u8 sNewGameRows[] = {ROW_FAST_FORWARD, ROW_LEVEL_CAP, ROW_NUZLOCKE, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_START};
-static const u8 sPcRows[]      = {ROW_NUZLOCKE, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_START};
+static const u8 sNewGameRows[] = {ROW_FAST_FORWARD, ROW_LEVEL_CAP, ROW_NUZLOCKE, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_ITEMS, ROW_START};
+static const u8 sPcRows[]      = {ROW_NUZLOCKE, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_ITEMS, ROW_START};
 #else
-static const u8 sNewGameRows[] = {ROW_FAST_FORWARD, ROW_LEVEL_CAP, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_START};
-static const u8 sPcRows[]      = {ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_START};
+static const u8 sNewGameRows[] = {ROW_FAST_FORWARD, ROW_LEVEL_CAP, ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_ITEMS, ROW_START};
+static const u8 sPcRows[]      = {ROW_STARTERS, ROW_WILD, ROW_TRAINERS, ROW_ITEMS, ROW_START};
 #endif
 
 #define ROW_HEIGHT     16          // FONT_NORMAL's ink is 15px; it cannot be packed tighter
@@ -120,6 +121,7 @@ static const u8 *const sRowNames[ROW_KIND_COUNT] =
     [ROW_STARTERS]     = COMPOUND_STRING("RANDOM STARTERS"),
     [ROW_WILD]         = COMPOUND_STRING("RANDOM WILD PKMN"),
     [ROW_TRAINERS]     = COMPOUND_STRING("RANDOM TRAINERS"),
+    [ROW_ITEMS]        = COMPOUND_STRING("RANDOM ITEMS"),
     [ROW_START]        = COMPOUND_STRING("START THE GAME"),
 };
 
@@ -131,6 +133,7 @@ static const u8 *const sDescriptions[ROW_KIND_COUNT] =
     [ROW_STARTERS]     = COMPOUND_STRING("The three sealed starters become\nsomething else entirely."),
     [ROW_WILD]         = COMPOUND_STRING("Every wild Pokémon is swapped.\nLevels never change."),
     [ROW_TRAINERS]     = COMPOUND_STRING("Every Trainer's team is swapped.\nShadows keep their identity."),
+    [ROW_ITEMS]        = COMPOUND_STRING("Items you find become others of the\nsame kind. Key items stay put."),
     [ROW_START]        = COMPOUND_STRING("Begin the adventure. Nuzlocke and\nrandomizer lock with your starter."),
 };
 
@@ -324,6 +327,7 @@ static void LoadStartingValues(u8 taskId)
         data[VALUE_SLOT(ROW_STARTERS)] = FALSE;
         data[VALUE_SLOT(ROW_WILD)] = FALSE;
         data[VALUE_SLOT(ROW_TRAINERS)] = FALSE;
+        data[VALUE_SLOT(ROW_ITEMS)] = FALSE;
         return;
     }
 
@@ -334,6 +338,7 @@ static void LoadStartingValues(u8 taskId)
     data[VALUE_SLOT(ROW_STARTERS)] = master && FlagGet(FLAG_WOT_RAND_STARTERS);
     data[VALUE_SLOT(ROW_WILD)]     = master && FlagGet(FLAG_WOT_RAND_WILD);
     data[VALUE_SLOT(ROW_TRAINERS)] = master && FlagGet(FLAG_WOT_RAND_TRAINERS);
+    data[VALUE_SLOT(ROW_ITEMS)]    = WotRandomItemsOn();
 }
 
 static void CB2_WotSettingsMenu(void)
@@ -544,9 +549,10 @@ static void CommitSettings(u8 taskId)
     bool32 starters = data[VALUE_SLOT(ROW_STARTERS)];
     bool32 wild = data[VALUE_SLOT(ROW_WILD)];
     bool32 trainers = data[VALUE_SLOT(ROW_TRAINERS)];
+    bool32 items = data[VALUE_SLOT(ROW_ITEMS)];
     bool32 nuzlocke = data[VALUE_SLOT(ROW_NUZLOCKE)];
 
-    // The randomizer's master flag is on exactly while one of its rows is.
+    // The randomizer's master flag is on exactly while one of its species rows is.
     if (starters || wild || trainers) FlagSet(FLAG_WOT_RANDOMIZER);  else FlagClear(FLAG_WOT_RANDOMIZER);
     if (starters) FlagSet(FLAG_WOT_RAND_STARTERS); else FlagClear(FLAG_WOT_RAND_STARTERS);
     if (wild)     FlagSet(FLAG_WOT_RAND_WILD);     else FlagClear(FLAG_WOT_RAND_WILD);
@@ -554,8 +560,9 @@ static void CommitSettings(u8 taskId)
 
     if (!sNewGame)
     {
-        // The bedroom PC: the save is live, so Nuzlocke switches right here.
+        // The bedroom PC: the save is live, so these two switch right here.
         WotNuzlocke_SetOn(nuzlocke);
+        WotSetRandomItems(items);
         return;
     }
 
@@ -565,7 +572,7 @@ static void CommitSettings(u8 taskId)
     // The flags above are about to be wiped by NewGameInitData(), so park a
     // copy outside the save block; new_game.c re-applies it once the save
     // block is initialised.
-    WotQueueNewGameSettings(starters, wild, trainers, !data[VALUE_SLOT(ROW_LEVEL_CAP)], nuzlocke);
+    WotQueueNewGameSettings(starters, wild, trainers, items, !data[VALUE_SLOT(ROW_LEVEL_CAP)], nuzlocke);
 }
 
 static void Task_FadeOut(u8 taskId)

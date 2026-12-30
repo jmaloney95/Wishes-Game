@@ -586,9 +586,9 @@ Route_2_2_EventScript_SwimmerFinn::
 	msgbox Route_2_2_Text_FinnPost, MSGBOX_AUTOCLOSE
 	end
 
-@ Repeatable: he takes any Scyther brought to him, every time. The starter is
-@ given BEFORE the Scyther is taken so a full party+boxes can never eat the
-@ player's Scyther without a reward. Every one of the three is a GUARANTEED
+@ Repeatable: he takes any Scyther brought to him, every time. He takes it
+@ BEFORE handing over the starter, so the starter always lands in the slot the
+@ Scyther left and never in a PC box. Every one of the three is a GUARANTEED
 @ shiny -- a Scyther is a steep price, and the little buddy should show it.
 Route_2_2_EventScript_MetalCoatGuy::
 	lock
@@ -597,7 +597,7 @@ Route_2_2_EventScript_MetalCoatGuy::
 	compare VAR_RESULT, NO
 	goto_if_eq Route_2_2_EventScript_MetalCoatDecline
 	setvar VAR_0x8004, SPECIES_SCYTHER
-	specialvar VAR_RESULT, DoesPlayerPartyContainSpecies
+	special TakeFirstMonOfSpecies
 	compare VAR_RESULT, FALSE
 	goto_if_eq Route_2_2_EventScript_MetalCoatNoScyther
 	random 3
@@ -609,28 +609,20 @@ Route_2_2_EventScript_MetalCoatGuy::
 
 Route_2_2_EventScript_MetalCoatBulbasaur::
 	givemon SPECIES_BULBASAUR, 5, shinyMode=SHINY_MODE_ALWAYS
-	compare VAR_RESULT, MON_CANT_GIVE
-	goto_if_eq Route_2_2_EventScript_MetalCoatNoRoom
 	bufferspeciesname STR_VAR_1, SPECIES_BULBASAUR
 	goto Route_2_2_EventScript_MetalCoatGrant
 
 Route_2_2_EventScript_MetalCoatCharmander::
 	givemon SPECIES_CHARMANDER, 5, shinyMode=SHINY_MODE_ALWAYS
-	compare VAR_RESULT, MON_CANT_GIVE
-	goto_if_eq Route_2_2_EventScript_MetalCoatNoRoom
 	bufferspeciesname STR_VAR_1, SPECIES_CHARMANDER
 	goto Route_2_2_EventScript_MetalCoatGrant
 
 Route_2_2_EventScript_MetalCoatSquirtle::
 	givemon SPECIES_SQUIRTLE, 5, shinyMode=SHINY_MODE_ALWAYS
-	compare VAR_RESULT, MON_CANT_GIVE
-	goto_if_eq Route_2_2_EventScript_MetalCoatNoRoom
 	bufferspeciesname STR_VAR_1, SPECIES_SQUIRTLE
 	goto Route_2_2_EventScript_MetalCoatGrant
 
 Route_2_2_EventScript_MetalCoatGrant::
-	setvar VAR_0x8004, SPECIES_SCYTHER
-	special TakeFirstMonOfSpecies
 	msgbox Route_2_2_Text_MetalCoatThanks, MSGBOX_DEFAULT
 	questmenu QUEST_MENU_CHECK_COMPLETE, SIDE_QUEST_HEAVY_METAL
 	call_if_eq VAR_RESULT, FALSE, Route_2_2_EventScript_CompleteHeavyMetalQuest
@@ -640,11 +632,6 @@ Route_2_2_EventScript_MetalCoatGrant::
 Route_2_2_EventScript_CompleteHeavyMetalQuest::
 	completequest SIDE_QUEST_HEAVY_METAL
 	return
-
-Route_2_2_EventScript_MetalCoatNoRoom::
-	msgbox Route_2_2_Text_MetalCoatNoRoom, MSGBOX_DEFAULT
-	release
-	end
 
 Route_2_2_EventScript_MetalCoatNoScyther::
 	msgbox Route_2_2_Text_MetalCoatNoScyther, MSGBOX_DEFAULT
@@ -711,13 +698,7 @@ Route_2_2_Text_MetalCoatThanks:
 	.string "Whoa, a real SCYTHER! Incredible!\p"
 	.string "Here, take this little one as my\n"
 	.string "thanks - it's a surprise who!\p"
-	.string "You received a {STR_VAR_1}!$"
-
-Route_2_2_Text_MetalCoatNoRoom:
-	.string "Whoa, whoa - your party and boxes\n"
-	.string "are stuffed full!\p"
-	.string "Make room for my thank-you gift,\n"
-	.string "then come find me again.$"
+	.string "{STR_VAR_1} joined your party!$"
 
 Route_2_2_Text_MetalCoatAfter:
 	.string "That SCYTHER and my METAL COAT\n"
